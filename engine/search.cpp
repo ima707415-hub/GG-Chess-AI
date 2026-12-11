@@ -299,6 +299,15 @@ SearchResult search(Position& position,int depth) {
     auto legal=position.legalMoves();
     if(legal.empty()) return result;
     result.bestMove=legal.front();
+
+    // A player may claim a draw before moving once the fifty-move
+    // threshold is reached. Checkmate still takes precedence because
+    // the no-legal-moves case above is handled first.
+    if(position.halfmove>=100) {
+        result.score=0;
+        return result;
+    }
+
     int previousScore=0;
     for(int d=1;d<=depth;++d) {
         int window=d>=4?30:INF;
