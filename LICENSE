@@ -1,15 +1,68 @@
-MIT License
-
+GG CHESS AI — CUSTOM LICENSE 1.0
 Copyright (c) 2026 777GDONLINE
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+Project: GG Chess AI
+Original author and creator: 777GDONLINE
+Repository: https://github.com/ima707415-hub/GG-Chess-AI
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+1. DEFINITIONS
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.
+“Software” means the GG Chess AI source code, compiled engine, browser version,
+documentation, and other materials distributed by the original project.
+“Author” means 777GDONLINE.
+“Modified Version” means any version derived from or incorporating the Software.
+
+2. NON-COMMERCIAL PERMISSION
+
+Subject to this License, the Author grants permission to use, study, copy,
+modify, and redistribute the Software and Modified Versions for personal,
+educational, research, and other non-commercial purposes.
+
+3. COMMERCIAL USE REQUIRES WRITTEN PERMISSION
+
+Commercial use is not permitted without the Author's prior written permission.
+This includes, for example, selling the Software or a product containing it,
+including it in a paid application or service, or using it to provide a
+commercial service. The Author may set separate terms for such permission.
+
+4. ATTRIBUTION AND PRESERVATION
+
+Whenever the Software or a Modified Version is used, copied, or redistributed,
+the following attribution must be clearly displayed in the documentation,
+credits, or another reasonable place visible to users:
+
+“GG Chess AI — original engine by 777GDONLINE”
+“Original repository: https://github.com/ima707415-hub/GG-Chess-AI”
+
+Redistributions must include the complete text of this License and preserve
+the copyright and attribution notices. A Modified Version must also clearly
+state that it has been modified and is based on GG Chess AI by 777GDONLINE.
+The Software must not be presented as an original work created by someone
+other than the Author.
+
+5. NO ENDORSEMENT
+
+The Author's name and the GG Chess AI name may not be used to imply endorsement
+of a product or Modified Version without prior written permission.
+
+6. NO WARRANTY
+
+The Software is provided “AS IS”, without warranty of any kind, express or
+implied, including but not limited to warranties of merchantability, fitness
+for a particular purpose, and noninfringement. The Author is not liable for
+any claim, damages, or other liability arising from the Software or its use,
+to the extent permitted by applicable law.
+
+7. SCOPE
+
+This License applies to distributions of the Software that are expressly
+released under this License. It does not remove or change permissions already
+granted under a different license for earlier copies or releases. If a copy
+was previously distributed under the MIT License, the MIT permissions for
+that copy remain available under its original terms.
+
+8. OTHER RIGHTS
+
+This License does not grant rights to use any trademarks, logos, or names
+except for the attribution required above. Where applicable law grants rights
+that cannot be excluded, those rights remain unaffected.
