@@ -1,5 +1,6 @@
 #include "chess.hpp"
 #include "search.hpp"
+#include "search.hpp"
 #include <algorithm>
 #include <iostream>
 #include <sstream>
@@ -71,6 +72,13 @@ int main(int argc,char** argv) {
             position5Expected,3)) return 5;
         const std::string before=p.toFEN();
         if(p.loadFEN("this is not a FEN") || p.toFEN()!=before) return 6;
+
+        // A fifty-move draw can be claimed at the root before choosing a move.
+        gg::Position drawPosition;
+        if(!drawPosition.loadFEN("4k3/8/8/8/8/8/8/4K2R w - - 100 1")) return 7;
+        const auto drawResult=gg::search(drawPosition,3);
+        if(drawResult.score!=0 || drawResult.completedDepth!=0 ||
+           drawResult.bestMove.from<0) return 8;
         return 0;
     }
     gg::Position pos;
