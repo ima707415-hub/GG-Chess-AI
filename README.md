@@ -2,11 +2,7 @@
 
 Independent chess-engine research project by **777GDONLINE**.
 
-Current milestone: **0.1.0 — first playable UCI prototype**.
-
-## Goals
-
-Build an original chess engine and evaluate it rigorously against strong reference engines. Exceeding Stockfish 19 is a long-term research target, not a claimed result.
+Current milestone: **0.2.0 — search foundation**.
 
 ## Build
 
@@ -24,34 +20,52 @@ ctest --test-dir build --output-on-failure
 ./build/ggchess
 ```
 
-The engine speaks the UCI protocol. Example:
+The engine uses UCI. Example:
 
 ```
 uci
 isready
 position startpos
-go depth 5
+go depth 8
 quit
 ```
 
-Perft:
+Run start-position move-generation checks:
+
+```bash
+./build/ggchess --selftest
+```
+
+Or calculate a perft count:
 
 ```bash
 ./build/ggchess --perft 4
 ```
 
-## Current limitations
+## Current search
 
-This is an early prototype, not a competitive engine. It currently uses a simple 0x88 board representation, legal move filtering, material-only evaluation, and basic alpha-beta negamax. Search time management, repetition/fifty-move draw handling, transposition tables, move ordering, NNUE, and a graphical interface are not implemented yet. Do not use its output for serious play.
+- Iterative deepening
+- Alpha-beta negamax
+- Quiescence search, including check evasions
+- Transposition table with exact/lower/upper bounds
+- TT move ordering, MVV-LVA capture ordering, killer moves and history heuristic
+- Basic material and piece-square evaluation
+
+## Limitations
+
+This remains an experimental engine, not a competitive Stockfish replacement. The current position code and special-move handling still need broader validation. Search does not yet support clock-based time management, asynchronous stop, repetition/fifty-move draw detection, null-move pruning, aspiration windows, or NNUE. The transposition table currently uses a fixed in-process size. Elo strength has not been measured.
 
 ## Roadmap
 
-- [x] Initial C++20 project and UCI shell
-- [x] Basic position representation and move generation
-- [ ] Expanded perft and special-position tests
-- [ ] Search improvements and time controls
-- [ ] Transposition table and move ordering
-- [ ] NNUE training pipeline
+- [x] C++20 UCI prototype
+- [x] Iterative deepening and alpha-beta search
+- [x] Transposition table and basic move ordering
+- [x] Start-position perft regression test
+- [ ] Kiwipete and special-move perft suite
+- [ ] Time controls and reliable stop handling
+- [ ] Repetition and fifty-move draw handling
+- [ ] Stronger evaluation and NNUE
+- [ ] Self-play training pipeline
 - [ ] Browser GUI and engine bridge
 - [ ] Reproducible Elo testing
 
