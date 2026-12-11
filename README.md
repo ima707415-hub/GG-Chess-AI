@@ -54,7 +54,8 @@ Or calculate a perft count:
 - Transposition table with Zobrist hashing and exact/lower/upper bounds
 - TT move ordering, MVV-LVA capture ordering, killer moves, and history heuristic
 - Late Move Reductions (LMR) and aspiration windows
-- Basic material and piece-square evaluation
+- Material and positional evaluation with pawn-structure penalties, passed-pawn bonuses, bishop-pair bonuses, rook-file activity, and phase-aware king placement
+- Fifty-move rule handling in search; halfmove clock is included in the transposition-table key
 
 ## Browser version
 
@@ -67,8 +68,7 @@ provides engine move selection.
 
 GG Chess AI is experimental and is not claimed to be stronger than Stockfish.
 Its playing strength has not yet been established by reproducible Elo testing.
-Clock-based time management, reliable asynchronous stop handling, repetition
-and fifty-move draw detection, and a neural-network evaluation are future work.
+Clock-based time management, reliable asynchronous stop handling, repetition-draw detection, and a neural-network evaluation are future work. Playing strength remains unmeasured; no claim of Stockfish-level strength is made.
 
 ## License and attribution
 
