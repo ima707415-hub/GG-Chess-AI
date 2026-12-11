@@ -32,6 +32,7 @@ struct ZobristKeys {
     std::uint64_t side=0;
     std::array<std::uint64_t,16> castling{};
     std::array<std::uint64_t,8> epFile{};
+    std::array<std::uint64_t,101> halfmove{};
 };
 std::uint64_t splitmix64(std::uint64_t& state) {
     std::uint64_t z=(state+=0x9e3779b97f4a7c15ULL);
@@ -47,6 +48,7 @@ const ZobristKeys& zobrist() {
         k.side=splitmix64(seed);
         for(auto& value:k.castling) value=splitmix64(seed);
         for(auto& value:k.epFile) value=splitmix64(seed);
+        for(auto& value:k.halfmove) value=splitmix64(seed);
         return k;
     }();
     return keys;
@@ -69,6 +71,7 @@ std::uint64_t hash(const Position& p) {
     }
     if(!p.whiteToMove) h^=keys.side;
     if(p.epSquare>=0) h^=keys.epFile[p.epSquare&7];
+    h^=keys.halfmove[static_cast<std::size_t>(std::min(p.halfmove,100))];
     return h;
 }
 int evaluate(const Position& p) {
@@ -192,6 +195,11 @@ void order(const Position& p,std::vector<Move>& moves,const Move& ttMove,int ply
 }
 int qsearch(Position& p,int alpha,int beta,int ply) {
     ++nodes;
+    if(p.halfmove>=100) {
+        if(!p.inCheck(p.whiteToMove)) return 0;
+        if(p.legalMoves().empty()) return -MATE+ply;
+        return 0;
+    }
     const bool check=p.inCheck(p.whiteToMove);
     if(!check) {
         const int stand=evaluate(p);
@@ -218,6 +226,11 @@ int qsearch(Position& p,int alpha,int beta,int ply) {
 }
 int negamax(Position& p,int depth,int alpha,int beta,int ply) {
     if(ply>=MAX_PLY-1) return evaluate(p);
+    if(p.halfmove>=100) {
+        if(!p.inCheck(p.whiteToMove)) return 0;
+        if(p.legalMoves().empty()) return -MATE+ply;
+        return 0;
+    }
     if(depth<=0) return qsearch(p,alpha,beta,ply);
     ++nodes;
     const int originalAlpha=alpha;
