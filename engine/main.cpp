@@ -37,9 +37,8 @@ int main(int argc,char** argv) {
             std::cout<<"startpos perft "<<d<<": "<<actual<<" (expected "<<startExpected[d]<<")\\n";
             if(actual!=startExpected[d]) return 1;
         }
-        const std::string kiwipete="r3k2r/p1ppqpb1/bn2pnp1/2pP4/1p2P3/2N2N2/PPQBBPPP/R3K2R w KQkq - 0 1";
+        const std::string kiwipete="r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1";
         if(!p.loadFEN(kiwipete)) return 2;
-        for(const auto& m:p.legalMoves()) std::cout<<"kiwi move: "<<gg::moveToUci(m)<<"\\n";
         const long long kiwiExpected[]={48,2039,97862};
         for(int d=1;d<=3;++d) {
             const auto actual=gg::perft(p,d);
