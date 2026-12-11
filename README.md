@@ -1,6 +1,10 @@
 # GG Chess AI
 
-Independent chess-engine research project by **777GDONLINE**.
+Independent chess-engine research project created by **777GDONLINE**.
+
+GG Chess AI is an experimental chess engine with a C++20/UCI core, alpha-beta
+search, iterative deepening, quiescence search, a transposition table, and a
+browser-based chess interface.
 
 Current milestone: **0.2.0 — search foundation**.
 
@@ -30,7 +34,7 @@ go depth 8
 quit
 ```
 
-Run start-position move-generation checks:
+Run the engine self-tests:
 
 ```bash
 ./build/ggchess --selftest
@@ -45,30 +49,37 @@ Or calculate a perft count:
 ## Current search
 
 - Iterative deepening
-- Alpha-beta negamax
+- Alpha-beta negamax with Principal Variation Search (PVS)
 - Quiescence search, including check evasions
-- Transposition table with exact/lower/upper bounds
-- TT move ordering, MVV-LVA capture ordering, killer moves and history heuristic
+- Transposition table with Zobrist hashing and exact/lower/upper bounds
+- TT move ordering, MVV-LVA capture ordering, killer moves, and history heuristic
+- Late Move Reductions (LMR) and aspiration windows
 - Basic material and piece-square evaluation
+
+## Browser version
+
+The `web/` directory contains a browser interface. The browser build compiles
+the C++ engine to WebAssembly using Emscripten. The current interface uses
+chess.js for browser-side chess rules and legal-move handling, while GG Chess AI
+provides engine move selection.
 
 ## Limitations
 
-This remains an experimental engine, not a competitive Stockfish replacement. The current position code and special-move handling still need broader validation. Search does not yet support clock-based time management, asynchronous stop, repetition/fifty-move draw detection, null-move pruning, aspiration windows, or NNUE. The transposition table currently uses a fixed in-process size. Elo strength has not been measured.
+GG Chess AI is experimental and is not claimed to be stronger than Stockfish.
+Its playing strength has not yet been established by reproducible Elo testing.
+Clock-based time management, reliable asynchronous stop handling, repetition
+and fifty-move draw detection, and a neural-network evaluation are future work.
 
-## Roadmap
+## License and attribution
 
-- [x] C++20 UCI prototype
-- [x] Iterative deepening and alpha-beta search
-- [x] Transposition table and basic move ordering
-- [x] Start-position perft regression test
-- [ ] Kiwipete and special-move perft suite
-- [ ] Time controls and reliable stop handling
-- [ ] Repetition and fifty-move draw handling
-- [ ] Stronger evaluation and NNUE
-- [ ] Self-play training pipeline
-- [ ] Browser GUI and engine bridge
-- [ ] Reproducible Elo testing
+GG Chess AI is created by **777GDONLINE**.
 
-## License
+This project is distributed under the **GG Chess AI Custom License 1.0**.
+Non-commercial use is allowed only under the license terms. Commercial use
+requires prior written permission from 777GDONLINE. Any use or redistribution
+must retain the license and clearly credit 777GDONLINE as the original author.
 
-MIT. See [LICENSE](LICENSE).
+See [LICENSE](LICENSE) for the complete terms.
+
+Original repository:
+https://github.com/ima707415-hub/GG-Chess-AI
