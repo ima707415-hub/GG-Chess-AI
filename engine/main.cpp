@@ -31,22 +31,46 @@ int main(int argc,char** argv) {
     }
     if(argc==2 && std::string(argv[1])=="--selftest") {
         gg::Position p;
-        const long long startExpected[]={1,20,400,8902,197281};
-        for(int d=0;d<=4;++d) {
+        auto checkPerft=[&](const std::string& name,const std::string& fen,
+                            const long long* expected,int maxDepth) {
+            if(!p.loadFEN(fen)) {
+                std::cerr<<name<<": invalid test FEN\\n";
+                return false;
+            }
+            for(int d=1;d<=maxDepth;++d) {
+                const auto actual=gg::perft(p,d);
+                std::cout<<name<<" perft "<<d<<": "<<actual
+                         <<" (expected "<<expected[d-1]<<")\\n";
+                if(actual!=expected[d-1]) return false;
+            }
+            return true;
+        };
+        const long long startExpected[]={20,400,8902,197281};
+        p=gg::Position();
+        for(int d=1;d<=4;++d) {
             const auto actual=gg::perft(p,d);
-            std::cout<<"startpos perft "<<d<<": "<<actual<<" (expected "<<startExpected[d]<<")\\n";
-            if(actual!=startExpected[d]) return 1;
+            std::cout<<"startpos perft "<<d<<": "<<actual
+                     <<" (expected "<<startExpected[d-1]<<")\\n";
+            if(actual!=startExpected[d-1]) return 1;
         }
-        const std::string kiwipete="r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1";
-        if(!p.loadFEN(kiwipete)) return 2;
         const long long kiwiExpected[]={48,2039,97862};
-        for(int d=1;d<=3;++d) {
-            const auto actual=gg::perft(p,d);
-            std::cout<<"kiwipete perft "<<d<<": "<<actual<<" (expected "<<kiwiExpected[d-1]<<")\\n";
-            if(actual!=kiwiExpected[d-1]) return 3;
-        }
+        if(!checkPerft("kiwipete",
+            "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1",
+            kiwiExpected,3)) return 2;
+        const long long position3Expected[]={14,191,2812};
+        if(!checkPerft("position3",
+            "8/2p5/3p4/KP5r/1R3p1k/8/4P1P1/8 w - - 0 1",
+            position3Expected,3)) return 3;
+        const long long position4Expected[]={6,264,9467};
+        if(!checkPerft("position4",
+            "r3k2r/Pppp1ppp/1b3nbN/nP6/BBP1P3/q4N2/Pp1P2PP/R2Q1RK1 w kq - 0 1",
+            position4Expected,3)) return 4;
+        const long long position5Expected[]={44,1486,62379};
+        if(!checkPerft("position5",
+            "rnbq1k1r/pp1Pbppp/2p5/8/2B5/8/PPP1NnPP/RNBQK2R w KQ - 1 8",
+            position5Expected,3)) return 5;
         const std::string before=p.toFEN();
-        if(p.loadFEN("this is not a FEN") || p.toFEN()!=before) return 4;
+        if(p.loadFEN("this is not a FEN") || p.toFEN()!=before) return 6;
         return 0;
     }
     gg::Position pos;
