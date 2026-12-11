@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111827">
+  <title>GG Chess AI</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <main class="app">
+    <header>
+      <div>
+        <p class="eyebrow">777GDONLINE · INDEPENDENT CHESS ENGINE</p>
+        <h1>GG Chess AI</h1>
+        <p class="subtitle">Играй против собственного шахматного движка</p>
+      </div>
+      <span class="version">WEB EDITION</span>
+    </header>
+
+    <section class="layout">
+      <div class="board-wrap">
+        <div id="board" class="board" aria-label="Шахматная доска"></div>
+      </div>
+      <aside class="panel">
+        <div id="status" class="status" role="status">Загрузка движка…</div>
+        <label for="side">Твои фигуры</label>
+        <select id="side">
+          <option value="w">Белыми</option>
+          <option value="b">Чёрными</option>
+        </select>
+        <label for="depth">Сила поиска</label>
+        <select id="depth">
+          <option value="2">Быстро · глубина 2</option>
+          <option value="3" selected>Обычно · глубина 3</option>
+          <option value="4">Сильнее · глубина 4</option>
+          <option value="5">Глубина 5</option>
+          <option value="6">Глубина 6 · медленнее</option>
+        </select>
+        <button id="new-game" class="primary" disabled>Новая партия</button>
+        <button id="undo" disabled>Отменить ход</button>
+        <div class="moves">
+          <h2>Ходы</h2>
+          <div id="move-list">Пока нет ходов</div>
+        </div>
+        <p class="note">Это ранняя браузерная версия. На телефоне большая глубина может рассчитываться дольше.</p>
+      </aside>
+    </section>
+    <footer>GG Chess AI · C++20 + WebAssembly · Не использует Stockfish</footer>
+  </main>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
