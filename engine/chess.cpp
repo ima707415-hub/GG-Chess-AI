@@ -159,7 +159,6 @@ std::vector<Move> Position::legalMoves() {
             const int* dirs=t=='b'?bishopDirs:t=='r'?rookDirs:kingDirs;
             int count=t=='b'||t=='r'?4:8;
             for(int i=0;i<count;++i) { int d=dirs[i]; for(int to=from+d;!(to&0x88);to+=d) { if(own(board[to],w)) break; add(pseudo,from,to); if(board[to]!='.') break; if(t=='q' && i>=4) {} } }
-            if(t=='q') for(int d:rookDirs) for(int to=from+d;!(to&0x88);to+=d) { if(own(board[to],w)) break; add(pseudo,from,to); if(board[to]!='.') break; }
         }
     }
     for(const Move& m:pseudo) { Position next=*this; next.makeMove(m); if(!next.inCheck(w)) legal.push_back(m); }

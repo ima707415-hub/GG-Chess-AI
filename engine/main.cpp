@@ -1,5 +1,6 @@
 #include "chess.hpp"
 #include <algorithm>
+#include <cctype>
 #include <iostream>
 #include <sstream>
 #include <string>
