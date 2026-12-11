@@ -58,8 +58,10 @@ bool same(const Move& a,const Move& b) { return a.from==b.from&&a.to==b.to&&a.pr
 int moveScore(const Position& p,const Move& m,const Move& ttMove,int ply) {
     if(same(m,ttMove)) return 2000000;
     char victim=p.board[m.to], attacker=p.board[m.from];
-    if(victim!='.' || (std::tolower(static_cast<unsigned char>(attacker))=='p' && m.to==p.epSquare && (m.from&7)!=(m.to&7)))
-        return 1000000 + value(victim)*16 - value(attacker);
+    if(victim!='.' || (std::tolower(static_cast<unsigned char>(attacker))=='p' && m.to==p.epSquare && (m.from&7)!=(m.to&7))) {
+        const int victimValue = victim=='.' ? 100 : value(victim);
+        return 1000000 + victimValue*16 - value(attacker);
+    }
     if(m.promotion) return 900000 + value(m.promotion);
     if(ply<MAX_PLY && same(m,killers[ply][0])) return 800000;
     if(ply<MAX_PLY && same(m,killers[ply][1])) return 700000;
@@ -119,13 +121,30 @@ int negamax(Position& p,int depth,int alpha,int beta,int ply) {
     order(p,moves,ttMove,ply);
     int best=-INF;
     Move bestMove=moves.front();
+    const bool nodeInCheck=p.inCheck(p.whiteToMove);
+    int moveNumber=0;
     for(const Move& m:moves) {
+        ++moveNumber;
+        const bool enPassant = std::tolower(static_cast<unsigned char>(p.board[m.from]))=='p' &&
+                               m.to==p.epSquare && (m.from&7)!=(m.to&7);
+        const bool quiet = p.board[m.to]=='.' && !enPassant && !m.promotion;
         Position child=p; child.makeMove(m);
-        const int score=-negamax(child,depth-1,-beta,-alpha,ply+1);
+        int score;
+        if(moveNumber==1) {
+            score=-negamax(child,depth-1,-beta,-alpha,ply+1);
+        } else {
+            int reduction=0;
+            if(depth>=3 && moveNumber>=4 && quiet && !nodeInCheck)
+                reduction=1 + (moveNumber>=8 && depth>=5 ? 1 : 0);
+            score=-negamax(child,depth-1-reduction,-alpha-1,-alpha,ply+1);
+            if(score>alpha && reduction>0)
+                score=-negamax(child,depth-1,-alpha-1,-alpha,ply+1);
+            if(score>alpha && score<beta)
+                score=-negamax(child,depth-1,-beta,-alpha,ply+1);
+        }
         if(score>best) { best=score; bestMove=m; }
         if(score>alpha) alpha=score;
         if(alpha>=beta) {
-            const bool quiet=p.board[m.to]=='.' && !m.promotion;
             if(quiet && ply<MAX_PLY) {
                 if(!same(m,killers[ply][0])) { killers[ply][1]=killers[ply][0]; killers[ply][0]=m; }
                 int& h=history[p.whiteToMove?0:1][m.to];
@@ -149,21 +168,50 @@ SearchResult search(Position& position,int depth) {
     auto legal=position.legalMoves();
     if(legal.empty()) return result;
     result.bestMove=legal.front();
+    int previousScore=0;
     for(int d=1;d<=depth;++d) {
-        int alpha=-INF, beta=INF, best=-INF;
+        int window=d>=4?30:INF;
+        int alpha=d>=4?std::max(-INF,previousScore-window):-INF;
+        int beta=d>=4?std::min(INF,previousScore+window):INF;
+        int best=-INF;
         Move iterationBest=result.bestMove;
-        const std::uint64_t key=hash(position);
-        Move ttMove=table[key%TT_SIZE].key==key?table[key%TT_SIZE].move:Move{};
-        order(position,legal,ttMove,0);
-        for(const Move& m:legal) {
-            Position child=position; child.makeMove(m);
-            const int score=-negamax(child,d-1,-beta,-alpha,1);
-            if(score>best) { best=score; iterationBest=m; }
-            if(score>alpha) alpha=score;
+        for(;;) {
+            best=-INF;
+            int moveNumber=0;
+            const std::uint64_t key=hash(position);
+            Move ttMove=table[key%TT_SIZE].key==key?table[key%TT_SIZE].move:Move{};
+            order(position,legal,ttMove,0);
+            int localAlpha=alpha;
+            for(const Move& m:legal) {
+                ++moveNumber;
+                Position child=position; child.makeMove(m);
+                int score;
+                if(moveNumber==1) {
+                    score=-negamax(child,d-1,-beta,-localAlpha,1);
+                } else {
+                    score=-negamax(child,d-1,-localAlpha-1,-localAlpha,1);
+                    if(score>localAlpha && score<beta)
+                        score=-negamax(child,d-1,-beta,-localAlpha,1);
+                }
+                if(score>best) { best=score; iterationBest=m; }
+                if(score>localAlpha) localAlpha=score;
+            }
+            if(best<=alpha && alpha>-INF) {
+                window=std::min(INF,window*2);
+                alpha=std::max(-INF,previousScore-window);
+                continue;
+            }
+            if(best>=beta && beta<INF) {
+                window=std::min(INF,window*2);
+                beta=std::min(INF,previousScore+window);
+                continue;
+            }
+            break;
         }
         result.bestMove=iterationBest;
         result.score=best;
         result.completedDepth=d;
+        previousScore=best;
     }
     result.nodes=nodes;
     return result;
