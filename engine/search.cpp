@@ -27,12 +27,48 @@ int value(char p) {
         case 'r': return 500; case 'q': return 950; default: return 0;
     }
 }
+struct ZobristKeys {
+    std::array<std::array<std::uint64_t,12>,128> piece{};
+    std::uint64_t side=0;
+    std::array<std::uint64_t,16> castling{};
+    std::array<std::uint64_t,8> epFile{};
+};
+std::uint64_t splitmix64(std::uint64_t& state) {
+    std::uint64_t z=(state+=0x9e3779b97f4a7c15ULL);
+    z=(z^(z>>30))*0xbf58476d1ce4e5b9ULL;
+    z=(z^(z>>27))*0x94d049bb133111ebULL;
+    return z^(z>>31);
+}
+const ZobristKeys& zobrist() {
+    static const ZobristKeys keys=[] {
+        ZobristKeys k;
+        std::uint64_t seed=0x777D0B11A1E5ULL;
+        for(auto& square:k.piece) for(auto& value:square) value=splitmix64(seed);
+        k.side=splitmix64(seed);
+        for(auto& value:k.castling) value=splitmix64(seed);
+        for(auto& value:k.epFile) value=splitmix64(seed);
+        return k;
+    }();
+    return keys;
+}
+int pieceIndex(char p) {
+    switch(p) {
+        case 'P': return 0; case 'N': return 1; case 'B': return 2;
+        case 'R': return 3; case 'Q': return 4; case 'K': return 5;
+        case 'p': return 6; case 'n': return 7; case 'b': return 8;
+        case 'r': return 9; case 'q': return 10; case 'k': return 11;
+        default: return -1;
+    }
+}
 std::uint64_t hash(const Position& p) {
-    std::uint64_t h=1469598103934665603ULL;
-    auto mix=[&h](unsigned char x){ h^=x; h*=1099511628211ULL; };
-    for(int s=0;s<128;++s) if(!(s&0x88)) mix(static_cast<unsigned char>(p.board[s]));
-    mix(p.whiteToMove?1:0); mix(static_cast<unsigned char>(p.castling));
-    mix(static_cast<unsigned char>(p.epSquare+1));
+    const auto& keys=zobrist();
+    std::uint64_t h=keys.castling[static_cast<unsigned>(p.castling)&15U];
+    for(int s=0;s<128;++s) if(!(s&0x88)) {
+        const int index=pieceIndex(p.board[s]);
+        if(index>=0) h^=keys.piece[s][index];
+    }
+    if(!p.whiteToMove) h^=keys.side;
+    if(p.epSquare>=0) h^=keys.epFile[p.epSquare&7];
     return h;
 }
 int evaluate(const Position& p) {
