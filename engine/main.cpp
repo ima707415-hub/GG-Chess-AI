@@ -44,7 +44,7 @@ int main(int argc,char** argv) {
     while(std::getline(std::cin,line)) {
         std::istringstream in(line); std::string cmd; in>>cmd;
         if(cmd=="uci") {
-            std::cout<<"id name GG Chess AI 0.2.0\nid author 777GDONLINE\noption name Hash type spin default 16 min 1 max 1024\nuciok\n"<<std::flush;
+            std::cout<<"id name GG Chess AI 0.2.0\nid author 777GDONLINE\nuciok\n"<<std::flush;
         } else if(cmd=="isready") std::cout<<"readyok\n"<<std::flush;
         else if(cmd=="ucinewgame") pos=gg::Position();
         else if(cmd=="position") setPosition(pos,line);

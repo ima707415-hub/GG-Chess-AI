@@ -3,6 +3,7 @@
 #include <array>
 #include <cctype>
 #include <cstdint>
+#include <cstdlib>
 #include <limits>
 #include <vector>
 
@@ -124,7 +125,6 @@ int negamax(Position& p,int depth,int alpha,int beta,int ply) {
         if(score>best) { best=score; bestMove=m; }
         if(score>alpha) alpha=score;
         if(alpha>=beta) {
-            const char moving=p.board[m.from];
             const bool quiet=p.board[m.to]=='.' && !m.promotion;
             if(quiet && ply<MAX_PLY) {
                 if(!same(m,killers[ply][0])) { killers[ply][1]=killers[ply][0]; killers[ply][0]=m; }
