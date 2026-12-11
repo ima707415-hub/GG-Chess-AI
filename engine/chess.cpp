@@ -32,30 +32,45 @@ std::string moveToUci(const Move& m) {
     return s;
 }
 bool Position::loadFEN(const std::string& fen) {
-    for (char& p : board) p = '.';
     std::istringstream in(fen);
-    std::string placement, side, castle, ep;
-    if (!(in >> placement >> side >> castle >> ep)) return false;
+    std::string placement, side, castle, ep, half, full, extra;
+    if (!(in >> placement >> side >> castle >> ep >> half >> full) || (in >> extra))
+        return false;
+    char parsedBoard[128];
+    for (char& p : parsedBoard) p='.';
     int rank=7, file=0;
     for (char c : placement) {
         if (c=='/') { if (file!=8 || rank==0) return false; --rank; file=0; }
-        else if (c>='1' && c<='8') { file += c-'0'; if(file>8) return false; }
+        else if (c>='1' && c<='8') { file += c-'0'; if (file>8) return false; }
         else if (std::string("pnbrqkPNBRQK").find(c)!=std::string::npos) {
-            if(file>=8) return false; board[rank*16+file]=c; ++file;
+            if (file>=8) return false;
+            parsedBoard[rank*16+file]=c; ++file;
         } else return false;
     }
-    if (rank!=0 || file!=8) return false;
-    whiteToMove = side=="w";
-    if (side!="w" && side!="b") return false;
-    castling=0;
-    if(castle!="-") for(char c:castle) {
-        if(c=='K') castling|=1; else if(c=='Q') castling|=2;
-        else if(c=='k') castling|=4; else if(c=='q') castling|=8;
-        else return false;
+    if (rank!=0 || file!=8 || (side!="w" && side!="b")) return false;
+    int parsedCastling=0;
+    if (castle!="-") for(char c:castle) {
+        int bit=c=='K'?1:c=='Q'?2:c=='k'?4:c=='q'?8:0;
+        if(!bit || (parsedCastling&bit)) return false;
+        parsedCastling|=bit;
     }
-    epSquare = ep=="-" ? -1 : squareFromString(ep);
-    if(ep!="-" && epSquare<0) return false;
-    in >> halfmove >> fullmove;
+    const int parsedEp=ep=="-"?-1:squareFromString(ep);
+    if(ep!="-" && parsedEp<0) return false;
+    int parsedHalf=0, parsedFull=0;
+    try {
+        std::size_t usedHalf=0, usedFull=0;
+        parsedHalf=std::stoi(half,&usedHalf); parsedFull=std::stoi(full,&usedFull);
+        if(usedHalf!=half.size() || usedFull!=full.size() || parsedHalf<0 || parsedFull<1) return false;
+    } catch (...) { return false; }
+    int whiteKings=0, blackKings=0;
+    for(int sq=0;sq<128;++sq) if(!(sq&0x88)) {
+        if(parsedBoard[sq]=='K') ++whiteKings;
+        if(parsedBoard[sq]=='k') ++blackKings;
+    }
+    if(whiteKings!=1 || blackKings!=1) return false;
+    for(int i=0;i<128;++i) board[i]=parsedBoard[i];
+    whiteToMove=side=="w"; castling=parsedCastling; epSquare=parsedEp;
+    halfmove=parsedHalf; fullmove=parsedFull;
     return true;
 }
 std::string Position::toFEN() const {

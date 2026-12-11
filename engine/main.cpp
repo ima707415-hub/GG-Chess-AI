@@ -31,12 +31,22 @@ int main(int argc,char** argv) {
     }
     if(argc==2 && std::string(argv[1])=="--selftest") {
         gg::Position p;
-        const long long expected[]={1,20,400,8902,197281};
+        const long long startExpected[]={1,20,400,8902,197281};
         for(int d=0;d<=4;++d) {
             const auto actual=gg::perft(p,d);
-            std::cout<<"perft "<<d<<": "<<actual<<" (expected "<<expected[d]<<")\n";
-            if(actual!=expected[d]) return 1;
+            std::cout<<"startpos perft "<<d<<": "<<actual<<" (expected "<<startExpected[d]<<")\\n";
+            if(actual!=startExpected[d]) return 1;
         }
+        const std::string kiwipete="r3k2r/p1ppqpb1/bn2pnp1/2pP4/1p2P3/2N2N2/PPQBBPPP/R3K2R w KQkq - 0 1";
+        if(!p.loadFEN(kiwipete)) return 2;
+        const long long kiwiExpected[]={48,2039,97862};
+        for(int d=1;d<=3;++d) {
+            const auto actual=gg::perft(p,d);
+            std::cout<<"kiwipete perft "<<d<<": "<<actual<<" (expected "<<kiwiExpected[d-1]<<")\\n";
+            if(actual!=kiwiExpected[d-1]) return 3;
+        }
+        const std::string before=p.toFEN();
+        if(p.loadFEN("this is not a FEN") || p.toFEN()!=before) return 4;
         return 0;
     }
     gg::Position pos;
