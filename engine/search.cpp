@@ -73,20 +73,102 @@ std::uint64_t hash(const Position& p) {
 }
 int evaluate(const Position& p) {
     int score=0;
+    int pawnFiles[2][8]{};
+    int bishops[2]{};
+    int nonPawnMaterial=0;
+
     for(int s=0;s<128;++s) if(!(s&0x88) && p.board[s]!='.') {
-        const char pc=p.board[s]; const int v=value(pc);
+        const char pc=p.board[s];
+        const bool isWhite=white(pc);
+        const int side=isWhite?0:1;
         const int file=s&7, rank=s>>4;
-        const int advance=white(pc)?rank:7-rank;
+        const int advance=isWhite?rank:7-rank;
+        const char type=static_cast<char>(std::tolower(static_cast<unsigned char>(pc)));
+        const int v=value(pc);
         int positional=0;
-        switch(static_cast<char>(std::tolower(static_cast<unsigned char>(pc)))) {
-            case 'p': positional=advance*7 + (file>=2&&file<=5?4:0); break;
-            case 'n': positional= (3-(std::abs(3-file)+std::abs(3-rank)))*8; break;
-            case 'b': positional= (3-(std::abs(3-file)+std::abs(3-rank)))*4; break;
-            case 'r': positional=advance*2; break;
-            case 'q': positional= (3-(std::abs(3-file)+std::abs(3-rank)))*2; break;
-            default: positional=0; break;
+        switch(type) {
+            case 'p':
+                ++pawnFiles[side][file];
+                positional=advance*7 + (file>=2&&file<=5?4:0);
+                break;
+            case 'n':
+                positional=(6-(std::abs(3-file)+std::abs(3-rank)))*9;
+                nonPawnMaterial+=v;
+                break;
+            case 'b':
+                positional=(6-(std::abs(3-file)+std::abs(3-rank)))*5;
+                ++bishops[side];
+                nonPawnMaterial+=v;
+                break;
+            case 'r':
+                positional=advance*2;
+                nonPawnMaterial+=v;
+                break;
+            case 'q':
+                positional=(6-(std::abs(3-file)+std::abs(3-rank)))*2;
+                nonPawnMaterial+=v;
+                break;
+            default:
+                break;
         }
-        score += white(pc)?v+positional:-(v+positional);
+        score += isWhite?v+positional:-(v+positional);
+    }
+
+    // Pawn structure: doubled and isolated pawns are long-term weaknesses.
+    for(int side=0;side<2;++side) {
+        const bool sideWhite=side==0;
+        for(int file=0;file<8;++file) {
+            if(pawnFiles[side][file]>1)
+                score+=(sideWhite?-1:1)*14*(pawnFiles[side][file]-1);
+            if(pawnFiles[side][file]>0 &&
+               (file==0||pawnFiles[side][file-1]==0) &&
+               (file==7||pawnFiles[side][file+1]==0))
+                score+=(sideWhite?-1:1)*12*pawnFiles[side][file];
+        }
+    }
+
+    // Passed pawns gain value as they approach promotion.
+    for(int s=0;s<128;++s) if(!(s&0x88) && (p.board[s]=='P'||p.board[s]=='p')) {
+        const bool isWhite=p.board[s]=='P';
+        const int file=s&7, rank=s>>4;
+        bool passed=true;
+        for(int enemy=0;enemy<128;++enemy) if(!(enemy&0x88) && p.board[enemy]==(isWhite?'p':'P')) {
+            const int enemyFile=enemy&7, enemyRank=enemy>>4;
+            if(std::abs(enemyFile-file)<=1 &&
+               (isWhite?enemyRank>rank:enemyRank<rank)) {
+                passed=false;
+                break;
+            }
+        }
+        if(passed) {
+            const int advance=isWhite?rank:7-rank;
+            const int bonus=8+advance*advance*3;
+            score+=isWhite?bonus:-bonus;
+        }
+    }
+
+    // Bishop pair and rook activity on open or semi-open files.
+    if(bishops[0]>=2) score+=28;
+    if(bishops[1]>=2) score-=28;
+    for(int s=0;s<128;++s) if(!(s&0x88) && (p.board[s]=='R'||p.board[s]=='r')) {
+        const bool isWhite=p.board[s]=='R';
+        const int file=s&7;
+        if(pawnFiles[0][file]==0 && pawnFiles[1][file]==0)
+            score+=isWhite?18:-18;
+        else if(pawnFiles[isWhite?0:1][file]==0)
+            score+=isWhite?10:-10;
+    }
+
+    // In simplified positions, centralize the king; otherwise keep it safer.
+    const int kingSquare[2]={-1,-1};
+    (void)kingSquare;
+    const bool endgame=nonPawnMaterial<=2600;
+    for(int s=0;s<128;++s) if(!(s&0x88) && (p.board[s]=='K'||p.board[s]=='k')) {
+        const bool isWhite=p.board[s]=='K';
+        const int center=6-(std::abs(3-(s&7))+std::abs(3-(s>>4)));
+        const int rank=(s>>4);
+        const int kingBonus=endgame?center*8:((isWhite?rank<=1:rank>=6)?12:0);
+        score+=isWhite?kingBonus:-kingBonus;
     }
     return p.whiteToMove?score:-score;
 }
